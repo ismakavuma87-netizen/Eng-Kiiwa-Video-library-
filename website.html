@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIIWA VIDEO LIBRARY</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ min-height:390px;
+ background:
+ linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.35)),
+ url("images/headphones.jpg") center/cover no-repeat;
+ display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ text-align:center;padding:25px;
+ border-bottom:3px solid gold;
+}
+.logo{color:gold;font-size:25px;font-weight:bold}
+.hero-title{font-size:34px;margin:15px 0}
+.hero-text{color:#ddd}
+.marquee{
+ overflow:hidden;white-space:nowrap;
+ background:#171717;padding:15px 0;
+ border-bottom:1px solid gold;
+}
+.marquee span{
+ display:inline-block;
+ font-size:19px;font-weight:bold;
+ animation:move 18s linear infinite;
+}
+@keyframes move{
+ from{transform:translateX(100%)}
+ to{transform:translateX(-100%)}
+}
+.marquee span{animation-name:move,colorchange}
+@keyframes colorchange{
+ 0%{color:gold}25%{color:#ff3b3b}
+ 50%{color:#00eaff}75%{color:#a855f7}
+ 100%{color:gold}
+}
+nav{
+ display:flex;justify-content:center;
+ flex-wrap:wrap;gap:10px;padding:15px;
+ background:#111;position:sticky;top:0;z-index:5;
+}
+nav a{
+ color:gold;text-decoration:none;
+ padding:10px;font-weight:bold;
+}
+nav a:hover{background:#292000;border-radius:8px}
+section{padding:30px 16px;max-width:1100px;margin:auto}
+h2{color:gold;border-bottom:1px solid #806400;padding-bottom:10px}
+.search{
+ width:100%;padding:14px;border-radius:25px;
+ border:1px solid gold;background:#151515;
+ color:white;margin:12px 0 20px;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:15px;
+}
+.card{
+ background:#171717;border:1px solid #584500;
+ border-radius:13px;overflow:hidden;padding:13px;
+ box-shadow:0 4px 15px #000;
+}
+.card img{
+ width:100%;height:130px;object-fit:cover;
+ border-radius:8px;background:#292929;
+}
+.card h3{color:gold;font-size:16px}
+button,.download{
+ background:linear-gradient(120deg,#d4a900,#fff0a0);
+ color:#111;border:0;border-radius:20px;
+ padding:10px 14px;font-weight:bold;
+ cursor:pointer;margin:4px 2px;
+}
+input[type=file]{max-width:100%;color:white}
+audio,video{width:100%;margin-top:10px}
+.admin{
+ background:#141414;border:1px solid gold;
+ border-radius:12px;padding:18px;
+}
+.hidden{display:none}
+footer{
+ text-align:center;padding:30px;
+ background:#111;border-top:2px solid gold;color:gold;
+}
+#menu{position:absolute;right:15px;top:15px}
+#status{color:#ffd700}
+</style>
+</head>
+<body>
+
+<header>
+<button id="menu" onclick="toggleAdmin()">⋮</button>
+<div class="logo">KIIWA VIDEO LIBRARY</div>
+<h1 class="hero-title">KASSANDA-NAMABAALE</h1>
+<p class="hero-text">Your entertainment world. Music and videos.</p>
+</header>
+
+<div class="marquee">
+<span>WELCOME TO KIIWA VIDEO LIBRARY KASSANDA-NAMABAALE ✦ </span>
+</div>
+
+<nav>
+<a href="#home">HOME</a>
+<a href="#music">MUSIC</a>
+<a href="#videos">VIDEOS</a>
+<a href="#about">ABOUT</a>
+</nav>
+
+<section id="home">
+<h2>Welcome to KIIWA</h2>
+<p>Discover music and videos in one entertainment library.</p>
+</section>
+
+<section id="music">
+<h2>🎵 MUSIC LIBRARY</h2>
+<input class="search" id="musicSearch"
+placeholder="Search music..." oninput="searchItems('musicGrid',this.value)">
+<div class="grid" id="musicGrid"></div>
+</section>
+
+<section id="videos">
+<h2>🎬 VIDEO LIBRARY</h2>
+<input class="search" id="videoSearch"
+placeholder="Search videos..." oninput="searchItems('videoGrid',this.value)">
+<div class="grid" id="videoGrid"></div>
+</section>
+
+<section id="adminPanel" class="hidden">
+<h2>ADMIN DASHBOARD</h2>
+<div class="admin">
+<p>Upload music or videos from your phone.</p>
+<label>Choose media type:</label>
+<select id="mediaType">
+<option value="music">Music</option>
+<option value="video">Video</option>
+</select><br><br>
+<input id="mediaTitle" placeholder="Song or video title" class="search">
+<input type="file" id="mediaFile" accept="audio/*,video/*"><br><br>
+<button onclick="addMedia()">ADD TO LIBRARY</button>
+<button onclick="logout()">LOG OUT</button>
+<p id="status"></p>
+</div>
+</section>
+
+<section id="about">
+<h2>ABOUT US</h2>
+<p>KIIWA VIDEO LIBRARY KASSANDA-NAMABAALE brings music and videos together in one place.</p>
+</section>
+
+<footer>
+<strong>KIIWA VIDEO LIBRARY KASSANDA-NAMABAALE</strong>
+<p>MADE BY JULIUS KASSANDA</p>
+<p>© <span id="year"></span></p>
+</footer>
+
+<script>
+const PASSWORD="JOY256KK";
+let admin=false;
+let media=[];
+
+document.getElementById("year").textContent=new Date().getFullYear();
+
+function toggleAdmin(){
+ if(!admin){
+  let p=prompt("Enter admin password");
+  if(p!==PASSWORD){alert("Incorrect password");return}
+  admin=true;
+ }
+ document.getElementById("adminPanel").classList.toggle("hidden");
+}
+
+function logout(){
+ admin=false;
+ document.getElementById("adminPanel").classList.add("hidden");
+}
+
+function addMedia(){
+ const file=document.getElementById("mediaFile").files[0];
+ const title=document.getElementById("mediaTitle").value.trim();
+ const type=document.getElementById("mediaType").value;
+ if(!file||!title){alert("Enter a title and choose a file");return}
+ const url=URL.createObjectURL(file);
+ media.push({title,file,url,type});
+ renderMedia();
+ document.getElementById("status").textContent="Added to this browser session.";
+ document.getElementById("mediaTitle").value="";
+ document.getElementById("mediaFile").value="";
+}
+
+function renderMedia(){
+ const music=document.getElementById("musicGrid");
+ const videos=document.getElementById("videoGrid");
+ music.innerHTML="";
+ videos.innerHTML="";
+ media.forEach((item,i)=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const heading=document.createElement("h3");
+  heading.textContent=item.title;
+  const player=document.createElement(item.type==="music"?"audio":"video");
+  player.src=item.url;
+  player.controls=true;
+  if(item.type==="video")player.playsInline=true;
+  const download=document.createElement("a");
+  download.href=item.url;
+  download.download=item.file.name;
+  download.className="download";
+  download.textContent="DOWNLOAD";
+  card.append(heading,player,download);
+  (item.type==="music"?music:videos).appendChild(card);
+ });
+}
+
+function searchItems(gridId,query){
+ const cards=document.querySelectorAll("#"+gridId+" .card");
+ cards.forEach(card=>{
+  card.style.display=card.textContent.toLowerCase().includes(query.toLowerCase())?"block":"none";
+ });
+}
+</script>
+</body>
+</html>
